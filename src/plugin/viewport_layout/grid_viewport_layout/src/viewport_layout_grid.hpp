@@ -35,6 +35,7 @@ namespace ui {
 
             module::FloatAttribute *spacing_;
             module::StringChoiceAttribute *aspect_mode_;
+            module::BooleanAttribute *invert_order_;
         };
     } // namespace viewport
 } // namespace ui

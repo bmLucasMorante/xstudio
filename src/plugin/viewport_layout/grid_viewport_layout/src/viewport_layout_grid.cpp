@@ -36,6 +36,14 @@ sets the aspect of all cells in the layout. 16:9 or 1.89 forces equivalent aspec
     add_layout_settings_attribute(aspect_mode_, "Grid");
     aspect_mode_->set_preference_path("/plugin/viewport_layout/grid_layout_aspect_mode");
 
+    invert_order_ = add_boolean_attribute("Invert Order", "Invert Order", false);  
+    invert_order_->set_redraw_viewport_on_change(true);  
+    invert_order_->set_role_data(  
+        module::Attribute::ToolTip,  
+        "Reverse the order of images in the grid (e.g. show top timeline track first).");  
+    add_layout_settings_attribute(invert_order_, "Grid");  
+    invert_order_->set_preference_path("/plugin/viewport_layout/grid_layout_invert_order");
+
     add_layout_mode("Grid", 20.0, playhead::AssemblyMode::AM_ALL);
     add_layout_mode("Horizontal", 21.0, playhead::AssemblyMode::AM_ALL);
     add_layout_mode("Vertical", 22.0, playhead::AssemblyMode::AM_ALL);
@@ -103,6 +111,8 @@ void GridViewportLayout::do_layout(
     float x_step = num_cols > 1 ? 2.0f / (num_cols) : 0.0f;
     float y_step = num_rows > 1 ? 2.0f / (layout_data.layout_aspect_ * num_rows) : 0.0f;
 
+    const bool invert = invert_order_->value();
+    
     for (int i = 0; i < num_images; ++i) {
 
         const auto &im = image_set->onscreen_image(i);
@@ -112,8 +122,9 @@ void GridViewportLayout::do_layout(
                 xs = image_layout_aspect(im) / hero_aspect;
             }
         }
-        int row        = i / num_cols;
-        int col        = i % num_cols;
+        int pos = invert ? (num_images - 1 - i) : i;  
+        int row = pos / num_cols;  
+        int col = pos % num_cols;
         Imath::M44f &m = layout_data.image_transforms_[i];
         m.makeIdentity();
         m.translate(Imath::V3f(x_off + col * x_step, y_off + row * y_step, 0.0f));
